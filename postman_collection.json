@@ -1,0 +1,445 @@
+{
+  "info": {
+    "name": "Personal Expense Tracker API",
+    "description": "Complete API collection for Personal Expense Tracker with all CRUD operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "expense-tracker-api-v1",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "expense_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "user123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Check if the API is running and healthy"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response has success field\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"Response contains expense data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.have.property('id');",
+              "    pm.expect(jsonData.data).to.have.property('title');",
+              "    pm.expect(jsonData.data).to.have.property('amount');",
+              "    ",
+              "    // Save expense_id for later use",
+              "    pm.collectionVariables.set('expense_id', jsonData.data.id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"title\": \"Grocery Shopping\",\n  \"amount\": 150.50,\n  \"category\": \"Food\",\n  \"description\": \"Weekly grocery shopping at supermarket\",\n  \"date\": \"2026-01-12\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Create a new expense entry"
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Expenses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has success field\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"Response contains array of expenses\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Retrieve all expenses"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Expenses by User ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains filtered expenses\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses?user_id={{user_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{user_id}}"
+            }
+          ]
+        },
+        "description": "Retrieve all expenses for a specific user"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Expense by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains expense data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.have.property('id');",
+              "    pm.expect(jsonData.data.id).to.eql(parseInt(pm.collectionVariables.get('expense_id')));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses/{{expense_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses", "{{expense_id}}"]
+        },
+        "description": "Retrieve a specific expense by ID"
+      },
+      "response": []
+    },
+    {
+      "name": "Update Expense (Full)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains updated expense\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.have.property('title');",
+              "    pm.expect(jsonData.data.amount).to.eql(200.00);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"title\": \"Updated Grocery Shopping\",\n  \"amount\": 200.00,\n  \"category\": \"Food & Drinks\",\n  \"description\": \"Updated description for grocery shopping\",\n  \"date\": \"2026-01-13\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses/{{expense_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses", "{{expense_id}}"]
+        },
+        "description": "Update all fields of an existing expense"
+      },
+      "response": []
+    },
+    {
+      "name": "Patch Expense (Partial)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains patched expense\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data).to.have.property('amount');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 175.75,\n  \"description\": \"Partially updated description\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses/{{expense_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses", "{{expense_id}}"]
+        },
+        "description": "Partially update specific fields of an expense"
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response confirms deletion\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses/{{expense_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses", "{{expense_id}}"]
+        },
+        "description": "Delete an expense by ID"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Multiple Expenses",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"title\": \"Gas Station\",\n  \"amount\": 45.00,\n  \"category\": \"Transport\",\n  \"description\": \"Fuel for car\",\n  \"date\": \"2026-01-10\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Example: Create another expense"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Expense - Restaurant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"title\": \"Restaurant Dinner\",\n  \"amount\": 85.50,\n  \"category\": \"Dining\",\n  \"description\": \"Dinner with friends at Italian restaurant\",\n  \"date\": \"2026-01-11\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Create a dining expense"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Expense - Utilities",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"title\": \"Electricity Bill\",\n  \"amount\": 120.00,\n  \"category\": \"Utilities\",\n  \"description\": \"Monthly electricity bill\",\n  \"date\": \"2026-01-05\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Create a utilities expense"
+      },
+      "response": []
+    },
+    {
+      "name": "Error - Invalid Amount",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"title\": \"Invalid Expense\",\n  \"amount\": -50.00,\n  \"category\": \"Test\",\n  \"description\": \"This should fail validation\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Test validation error for negative amount"
+      },
+      "response": []
+    },
+    {
+      "name": "Error - Missing Required Fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"amount\": 50.00\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses"]
+        },
+        "description": "Test validation error for missing required fields"
+      },
+      "response": []
+    },
+    {
+      "name": "Error - Get Non-existent Expense",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/expenses/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "expenses", "99999"]
+        },
+        "description": "Test 404 error for non-existent expense"
+      },
+      "response": []
+    }
+  ]
+}
